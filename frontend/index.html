@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login System</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 40px;
+      }
+      input,
+      button {
+        margin: 8px 0;
+        padding: 8px;
+        width: 100%;
+        max-width: 300px;
+      }
+      #output {
+        margin-top: 20px;
+        color: green;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Login</h2>
+
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+
+    <button onclick="verify()">Verify Token</button>
+    <button onclick="logout()">Logout</button>
+
+    <div id="output"></div>
+
+    <script>
+      const API_BASE = "http://localhost:8000"; // Adjust if behind NGINX
+
+      async function login() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        const res = await fetch(`${API_BASE}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          localStorage.setItem("token", data.access_token);
+          show("Login successful! Token stored.");
+        } else {
+          show("Login failed: " + data.detail);
+        }
+      }
+
+      async function verify() {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/verify`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          show("Token valid for user: " + data.user);
+        } else {
+          show("Verification failed: " + data.detail);
+        }
+      }
+
+      async function logout() {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/logout`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          localStorage.removeItem("token");
+          show("Logged out successfully.");
+        } else {
+          show("Logout failed: " + data.detail);
+        }
+      }
+
+      function show(message) {
+        document.getElementById("output").innerText = message;
+      }
+    </script>
+  </body>
+</html>

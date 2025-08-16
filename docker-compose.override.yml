@@ -1,0 +1,6 @@
+services:
+  fastapi_app:
+    deploy:
+      replicas: 3
+    expose:
+      - 8000
